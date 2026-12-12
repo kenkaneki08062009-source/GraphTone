@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>GraphTone — Graphs you can hear</title>
+<script src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#18233b;--line:#263653;--text:#edf3ff;--muted:#93a4c2;--cyan:#59d8e8;--violet:#a78bfa;--pink:#ff83b7;--green:#75e0b0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#17264a 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{max-width:1400px;margin:auto;padding:28px 28px 18px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:13px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--cyan),var(--violet));display:grid;place-items:center;color:#091222;font-size:25px;font-weight:900}.brand h1{font-size:22px;letter-spacing:-.7px;margin:0}.brand p{margin:1px 0 0;color:var(--muted);font-size:12px}.topnote{color:var(--muted);font-size:12px}
+main{max-width:1400px;margin:auto;padding:0 28px 38px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,.8fr);gap:18px}.panel{background:linear-gradient(180deg,rgba(23,34,57,.96),rgba(15,23,40,.98));border:1px solid var(--line);border-radius:17px;box-shadow:0 14px 40px #0003;overflow:hidden}.panelhead{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.panelhead h2{font-size:14px;margin:0;letter-spacing:.2px}.sub{font-size:11px;color:var(--muted)}
+.graphpanel{min-width:0}.graphwrap{position:relative;padding:12px;background:#0a1120}.canvasbox{height:min(63vh,620px);min-height:340px;position:relative;border-radius:10px;overflow:hidden;background:#0b1324}canvas{display:block;width:100%;height:100%;touch-action:none}.coords{position:absolute;left:13px;top:11px;padding:5px 8px;border:1px solid #344665;border-radius:7px;background:#101b30dc;color:#c6d7f3;font:11px ui-monospace,monospace;pointer-events:none}.legend{display:flex;gap:14px;padding:10px 17px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--cyan)}
+.controls{padding:16px 18px;display:grid;gap:15px}.fieldlabel{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#cbd7ed;margin-bottom:7px}.fieldlabel small{color:var(--muted)}input[type=text],input[type=number]{width:100%;background:#0c1528;border:1px solid #30415f;border-radius:9px;color:var(--text);padding:11px 12px;font:14px ui-monospace,monospace;outline:none}input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #59d8e81a}.exprrow{display:flex;gap:9px}.exprrow input{min-width:0;flex:1}.btn{border:1px solid #3b5275;background:#1a2a46;color:var(--text);border-radius:9px;padding:9px 13px;font-weight:650;font-size:12px;cursor:pointer;transition:.15s}.btn:hover{border-color:var(--cyan);background:#203653}.btn.primary{background:linear-gradient(135deg,#3bbdce,#8c79ec);border:0;color:#071423}.btn:disabled{opacity:.4;cursor:not-allowed}.examples{display:flex;flex-wrap:wrap;gap:7px}.chip{border:1px solid #30415e;background:#101a2d;color:#b9c9e5;border-radius:20px;padding:5px 9px;font:11px ui-monospace,monospace;cursor:pointer}.chip:hover{border-color:var(--violet);color:white}.error{color:#ff9cab;font-size:12px;min-height:16px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.range{display:grid;grid-template-columns:1fr 1fr;gap:10px}.axisbox{background:#0d172a;border:1px solid #263958;border-radius:10px;padding:10px}.axisbox label{font-size:10px;color:var(--muted);display:block;margin-bottom:5px}.axisbox input{padding:7px;font-size:12px}
+.side{display:grid;align-content:start;gap:18px}.soundbody{padding:17px 18px;display:grid;gap:15px}.transport{display:flex;gap:8px;flex-wrap:wrap}.transport .btn{flex:1;min-width:65px}.status{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}.status i{width:7px;height:7px;border-radius:50%;background:#71819d}.status.playing i{background:var(--green);box-shadow:0 0 10px #75e0b0}.sliderrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.sliderrow label{font-size:12px;color:#cbd7ed}.sliderrow output{font:11px ui-monospace,monospace;color:var(--cyan)}input[type=range]{width:100%;accent-color:var(--cyan)}.rangefull{grid-column:1/-1}.mapping{padding:15px 18px;display:grid;gap:11px}.mapitem{display:flex;justify-content:space-between;gap:15px;font-size:12px}.mapitem span:first-child{color:var(--muted)}.mapitem b{font-weight:600;color:#dce8fc;text-align:right}.tip{padding:12px 14px;background:#111e34;border:1px solid #293d5d;border-radius:10px;color:#aebfdb;font-size:11px}.tip strong{color:#e2edff}.footer{max-width:1400px;margin:auto;padding:0 28px 24px;color:#71819d;font-size:11px;display:flex;justify-content:space-between;gap:12px}
+@media(max-width:900px){main{grid-template-columns:1fr}.canvasbox{height:55vh;min-height:330px}.side{grid-template-columns:1fr 1fr}.side .mapping,.side .tip{grid-column:1/-1}}
+@media(max-width:600px){header{padding:20px 16px 14px}.topnote{display:none}main{padding:0 12px 25px;gap:12px}.side{grid-template-columns:1fr}.side .mapping,.side .tip{grid-column:auto}.canvasbox{min-height:300px;height:48vh}.exprrow{flex-wrap:wrap}.exprrow input{flex-basis:100%}.footer{padding:0 15px 20px;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">∿</div><div><h1>GraphTone</h1><p>Graphs you can hear.</p></div></div><div class="topnote">INTERACTIVE GRAPHING · MATHEMATICAL SONIFICATION</div></header>
+<main>
+<section class="panel graphpanel">
+ <div class="panelhead"><div><h2>Function visualizer</h2><div class="sub">Enter a function of x · drag to pan · scroll to zoom</div></div><span class="sub" id="plotState">READY</span></div>
+ <div class="graphwrap"><div class="canvasbox"><canvas id="plot" aria-label="Interactive Cartesian graph"></canvas><div class="coords" id="coords">x: — &nbsp; y: —</div></div></div>
+ <div class="legend"><span><i class="dot"></i>Function</span><span>⊕ Scroll to zoom</span><span>↔ Drag to pan</span></div>
+ <div class="controls">
+  <div><div class="fieldlabel"><label for="expr">FUNCTION</label><small>Use x as the variable</small></div><div class="exprrow"><input id="expr" type="text" value="sin(x)" spellcheck="false" aria-label="Function expression"><button class="btn primary" id="plotBtn">Plot function</button></div><div class="error" id="error" role="alert"></div></div>
+  <div><div class="fieldlabel">TRY AN EXAMPLE</div><div class="examples"><button class="chip" data-expr="sin(x)">sin(x)</button><button class="chip" data-expr="x^2">x^2</button><button class="chip" data-expr="e^(-0.15*x)*sin(3*x)">damped wave</button><button class="chip" data-expr="abs(x)">abs(x)</button><button class="chip" data-expr="1/x">1/x</button><button class="chip" data-expr="cos(2*x)">cos(2x)</button><button class="chip" data-expr="log(x)">log(x)</button></div></div>
+  <div><div class="fieldlabel">VIEW WINDOW <small>Adjust the visible axes</small></div><div class="range"><div class="axisbox"><label for="xmin">X MIN</label><input id="xmin" type="number" value="-10" step="1"></div><div class="axisbox"><label for="xmax">X MAX</label><input id="xmax" type="number" value="10" step="1"></div><div class="axisbox"><label for="ymin">Y MIN</label><input id="ymin" type="number" value="-2" step="1"></div><div class="axisbox"><label for="ymax">Y MAX</label><input id="ymax" type="number" value="2" step="1"></div></div></div>
+  <div class="two"><button class="btn" id="resetView">Reset view</button><button class="btn" id="fitView">Auto-fit y-axis</button></div>
+ </div>
+</section>
+<aside class="side">
+ <section class="panel"><div class="panelhead"><div><h2>Sonification studio</h2><div class="sub">Listen to the shape of your function</div></div><div class="status" id="status"><i></i><span>STOPPED</span></div></div>
+  <div class="soundbody"><div class="transport"><button class="btn primary" id="play">▶ Play</button><button class="btn" id="pause" disabled>Ⅱ Pause</button><button class="btn" id="stop" disabled>■ Stop</button></div>
+   <div class="sliderrow"><label for="speed">Playback speed</label><output id="speedOut">1.0×</output><input class="rangefull" id="speed" type="range" min=".25" max="3" value="1" step=".05"></div>
+   <div class="sliderrow"><label for="volume">Volume</label><output id="volumeOut">35%</output><input class="rangefull" id="volume" type="range" min="0" max="1" value=".35" step=".01"></div>
+   <div class="tip"><strong>How to listen:</strong> The x-axis becomes time, height becomes pitch, slope changes tone brightness, and sharp curvature adds timbral movement. Gaps and discontinuities become silence.</div>
+  </div>
+ </section>
+ <section class="panel"><div class="panelhead"><div><h2>Sound mapping</h2><div class="sub">Live sonification parameters</div></div></div><div class="mapping"><div class="mapitem"><span>Time axis</span><b>Left → right</b></div><div class="mapitem"><span>Pitch</span><b>Low → high by y-value</b></div><div class="mapitem"><span>Timbre</span><b>Gradient / curvature</b></div><div class="mapitem"><span>Discontinuities</span><b>Silence gaps</b></div><div class="mapitem"><span>Frequency range</span><b>110–880 Hz</b></div></div></section>
+ <section class="panel"><div class="panelhead"><h2>About GraphTone</h2></div><div class="mapping"><div class="sub" style="font-size:12px;line-height:1.65">GraphTone translates mathematical functions into sound using the Web Audio API. Explore how equations behave visually and acoustically. No account, backend, or API key required.</div></div></section>
+</aside>
+</main>
+<footer><span>GraphTone · Built for exploration</span><span>Math.js · Web Audio API · Canvas</span></footer>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const canvas=$('plot'),ctx=canvas.getContext('2d');
+let expr='sin(x)', compiled=null, view={xmin:-10,xmax:10,ymin:-2,ymax:2}, samples=[], pointer=null, playback=null, audioCtx=null, master=null, activeNodes=[];
+const allowedFns=new Set(['sin','cos','tan','asin','acos','atan','sinh','cosh','tanh','sqrt','abs','exp','log','log10','log2','floor','ceil','round','sign','min','max','pow']);
+function compileExpression(source){
+ if(!window.math) throw Error('Math.js did not load. Check your internet connection and refresh.');
+ const node=math.parse(source);
+ node.traverse(n=>{
+  if(n.isAssignmentNode||n.isFunctionAssignmentNode||n.isAccessorNode||n.isArrayNode||n.isObjectNode||n.isBlockNode) throw Error('Only mathematical expressions are allowed.');
+  if(n.isSymbolNode && n.name!=='x' && !['pi','e','tau','Infinity','NaN',...allowedFns].includes(n.name)) throw Error('Unknown symbol: '+n.name);
+  if(n.isFunctionNode && !allowedFns.has(n.name) && !['sqrt','abs'].includes(n.name)) throw Error('Function not allowed: '+n.name);
+ });
+ return node.compile();
+}
+function evaluate(x){try{const y=compiled.evaluate({x});return typeof y==='number'&&Number.isFinite(y)?y:NaN}catch{return NaN}}
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));ctx.setTransform(d,0,0,d,0,0);draw()}
+function dims(){const r=canvas.getBoundingClientRect();return {w:r.width,h:r.height}}
+function px(x){const {w}=dims();return (x-view.xmin)/(view.xmax-view.xmin)*w}
+function py(y){const {h}=dims();return h-(y-view.ymin)/(view.ymax-view.ymin)*h}
+function xAt(p){const {w}=dims();return view.xmin+p/w*(view.xmax-view.xmin)}
+function yAt(p){const {h}=dims();return view.ymin+(h-p)/h*(view.ymax-view.ymin)}
+function niceStep(span){const raw=span/9,p=Math.pow(10,Math.floor(Math.log10(raw))),v=raw/p;return (v<1.5?1:v<3.5?2:v<7.5?5:10)*p}
+function draw(){
+ const {w,h}=dims();if(!w||!h)return;ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b1324';ctx.fillRect(0,0,w,h);
+ const sx=niceStep(view.xmax-view.xmin),sy=niceStep(view.ymax-view.ymin);
+ ctx.lineWidth=1;ctx.strokeStyle='#1b2b46';ctx.fillStyle='#7f91af';ctx.font='10px ui-monospace,monospace';
+ for(let x=Math.ceil(view.xmin/sx)*sx;x<=view.xmax;x+=sx){const p=px(x);ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,h);ctx.stroke();if(Math.abs(x)>1e-9)ctx.fillText(Number(x.toPrecision(3)),p+4,Math.max(12,Math.min(h-5,py(0)+14)))}
+ for(let y=Math.ceil(view.ymin/sy)*sy;y<=view.ymax;y+=sy){const p=py(y);ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(w,p);ctx.stroke();if(Math.abs(y)>1e-9)ctx.fillText(Number(y.toPrecision(3)),5,p-4)}
+ ctx.strokeStyle='#7185a8';ctx.lineWidth=1.4;ctx.beginPath();if(view.ymin<=0&&view.ymax>=0){ctx.moveTo(0,py(0));ctx.lineTo(w,py(0))}if(view.xmin<=0&&view.xmax>=0){ctx.moveTo(px(0),0);ctx.lineTo(px(0),h)}ctx.stroke();
+ samples=[];const count=Math.max(500,Math.floor(w*1.7));let prev=null;
+ ctx.beginPath();ctx.strokeStyle='#59d8e8';ctx.lineWidth=2.4;ctx.shadowColor='#59d8e855';ctx.shadowBlur=8;
+ for(let i=0;i<=count;i++){const x=view.xmin+i/count*(view.xmax-view.xmin),y=evaluate(x),p=Number.isFinite(y)?{x,y,px:px(x),py:py(y)}:null;samples.push(p);
+  if(!p||p.py < -h*4||p.py>h*5||(prev&&Math.abs(p.py-prev.py)>h*.8)){ctx.stroke();ctx.beginPath();prev=null;continue}
+  if(!prev)ctx.moveTo(p.px,p.py);else ctx.lineTo(p.px,p.py);prev=p;
+ }
+ ctx.stroke();ctx.shadowBlur=0;
+ if(playback){const x=view.xmin+playback.progress*(view.xmax-view.xmin),y=evaluate(x);if(Number.isFinite(y)){ctx.strokeStyle='#ff83b7';ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(px(x),0);ctx.lineTo(px(x),h);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#ff83b7';ctx.beginPath();ctx.arc(px(x),py(y),5,0,Math.PI*2);ctx.fill()}}
+}
+function syncView(){for(const [id,key] of [['xmin','xmin'],['xmax','xmax'],['ymin','ymin'],['ymax','ymax']])$(id).value=Number(view[key].toPrecision(6))}
+function applyView(){const v={xmin:+$('xmin').value,xmax:+$('xmax').value,ymin:+$('ymin').value,ymax:+$('ymax').value};if(!Object.values(v).every(Number.isFinite)||v.xmin>=v.xmax||v.ymin>=v.ymax){$('error').textContent='Axis limits must be finite, with minimum below maximum.';return}view=v;$('error').textContent='';draw()}
+function plot(){try{const next=compileExpression($('expr').value.trim());if(!$('expr').value.trim())throw Error('Enter a function of x.');expr=$('expr').value.trim();compiled=next;$('error').textContent='';$('plotState').textContent='PLOTTED';stopPlayback();draw()}catch(e){$('error').textContent=e.message||'Could not parse this expression.'}}
+$('plotBtn').addEventListener('click',plot);$('expr').addEventListener('keydown',e=>{if(e.key==='Enter')plot()});
+document.querySelectorAll('[data-expr]').forEach(b=>b.addEventListener('click',()=>{$('expr').value=b.dataset.expr;plot()}));
+['xmin','xmax','ymin','ymax'].forEach(id=>$(id).addEventListener('change',applyView));
+$('resetView').addEventListener('click',()=>{view={xmin:-10,xmax:10,ymin:-2,ymax:2};syncView();draw()});
+$('fitView').addEventListener('click',()=>{const ys=samples.filter(Boolean).map(p=>p.y).filter(Number.isFinite);if(!ys.length)return;let lo=Math.min(...ys),hi=Math.max(...ys);if(lo===hi){lo-=1;hi+=1}const pad=(hi-lo)*.12;view.ymin=lo-pad;view.ymax=hi+pad;syncView();draw()});
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointer={x:e.clientX,y:e.clientY,view:{...view}}});
+canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;$('coords').textContent='x: '+xAt(x).toFixed(3)+'   y: '+yAt(y).toFixed(3);if(pointer){const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y,rr=dims(),v=pointer.view;const xs=(v.xmax-v.xmin)*dx/rr.w,ys=(v.ymax-v.ymin)*dy/rr.h;view={xmin:v.xmin-xs,xmax:v.xmax-xs,ymin:v.ymin+ys,ymax:v.ymax+ys};syncView();draw()}});
+canvas.addEventListener('pointerup',()=>pointer=null);canvas.addEventListener('pointercancel',()=>pointer=null);
+canvas.addEventListener('wheel',e=>{e.preventDefault();const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,cx=xAt(mx),cy=yAt(my),factor=e.deltaY>0?1.12:.89;view={xmin:cx+(view.xmin-cx)*factor,xmax:cx+(view.xmax-cx)*factor,ymin:cy+(view.ymin-cy)*factor,ymax:cy+(view.ymax-cy)*factor};syncView();draw()},{passive:false});
+function setStatus(s){$('status').classList.toggle('playing',s==='PLAYING');$('status').querySelector('span').textContent=s;$('play').disabled=s==='PLAYING';$('pause').disabled=s!=='PLAYING';$('stop').disabled=s==='STOPPED'}
+function makeSoundData(){const n=320,arr=[];let last=null;for(let i=0;i<n;i++){const x=view.xmin+i/(n-1)*(view.xmax-view.xmin),y=evaluate(x);let gap=!Number.isFinite(y);if(last&& !gap && Math.abs(y-last.y)>(view.ymax-view.ymin)*.42)gap=true;const slope=gap||!last?0:(y-last.y)/((view.xmax-view.xmin)/(n-1));const curvature=gap||!last?0:slope-last.slope;arr.push({x,y,gap,slope,curvature});last=gap?null:{y,slope}}return arr}
+function audio(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Web Audio is not supported in this browser.');audioCtx=new AC();master=audioCtx.createGain();master.gain.value=+$('volume').value;master.connect(audioCtx.destination)}return audioCtx}
+function clearNodes(){activeNodes.forEach(n=>{try{n.stop()}catch{}try{n.disconnect()}catch{}});activeNodes=[]}
+function scheduleFrom(index){
+ const data=playback.data,ctxa=audio(),start=ctxa.currentTime+.04,duration=8/(+$('speed').value),step=duration/(data.length-1);
+ clearNodes();playback.startedAt=performance.now()-playback.elapsed*1000;
+ for(let i=index;i<data.length-1;i++){const d=data[i],next=data[i+1];if(d.gap||next.gap)continue;const t=start+(i-index)*step,yn=Math.max(0,Math.min(1,(d.y-view.ymin)/(view.ymax-view.ymin))),freq=110*Math.pow(8,yn),slope=Math.min(1,Math.abs(d.slope)/(1+Math.abs(d.slope))),curve=Math.min(1,Math.abs(d.curvature)/(1+Math.abs(d.curvature)));
+ const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();osc.type=curve>.58?'triangle':slope>.5?'sawtooth':'sine';osc.frequency.setValueAtTime(Math.max(35,Math.min(1800,freq)),t);filter.type='lowpass';filter.frequency.setValueAtTime(700+Math.min(9000,slope*7200+curve*1800),t);gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime((+$('volume').value)*(.18+yn*.2),t+.012);gain.gain.setValueAtTime((+$('volume').value)*(.18+yn*.2),t+step*.72);gain.gain.linearRampToValueAtTime(0,t+step*.96);osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(t);osc.stop(t+step);activeNodes.push(osc,filter,gain)}
+ playback.audioStart=start;playback.step=step;playback.duration=duration;playback.startIndex=index;playback.frame=requestAnimationFrame(tick);
+}
+function tick(){if(!playback)return;const elapsed=(performance.now()-playback.startedAt)/1000,progress=Math.min(1,playback.startIndex/(playback.data.length-1)+elapsed/playback.duration);playback.progress=progress;draw();if(progress>=1){stopPlayback();return}playback.frame=requestAnimationFrame(tick)}
+async function play(){try{if(playback&&playback.paused){await audio().resume();playback.paused=false;scheduleFrom(Math.floor(playback.progress*(playback.data.length-1)));setStatus('PLAYING');return}const data=makeSoundData();if(!data.some(d=>!d.gap))throw Error('This view contains no finite function values to sonify.');await audio().resume();playback={data,progress:0,elapsed:0,paused:false};scheduleFrom(0);setStatus('PLAYING')}catch(e){$('error').textContent=e.message||'Audio could not start.'}}
+function pause(){if(!playback)return;playback.elapsed=(performance.now()-playback.startedAt)/1000;playback.progress=Math.min(1,playback.startIndex/(playback.data.length-1)+playback.elapsed/playback.duration);cancelAnimationFrame(playback.frame);clearNodes();playback.paused=true;if(audioCtx)audioCtx.suspend();setStatus('PAUSED');draw()}
+function stopPlayback(){if(playback)cancelAnimationFrame(playback.frame);clearNodes();playback=null;if(audioCtx&&audioCtx.state==='running')audioCtx.suspend();setStatus('STOPPED');draw()}
+$('play').addEventListener('click',play);$('pause').addEventListener('click',pause);$('stop').addEventListener('click',stopPlayback);
+$('speed').addEventListener('input',()=>{$('speedOut').value=(+$('speed').value).toFixed(2)+'×';if(playback&&!playback.paused){pause();play()}});
+$('volume').addEventListener('input',()=>{$('volumeOut').value=Math.round(+$('volume').value*100)+'%';if(master)master.gain.setTargetAtTime(+$('volume').value,audioCtx.currentTime,.03)});
+window.addEventListener('resize',resize);
+try{compiled=compileExpression(expr);resize();setStatus('STOPPED')}catch(e){$('error').textContent=e.message}
+})();
+</script>
+</body>
+</html>
